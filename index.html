@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phuoc Toan (Bupz Nguyen) | AI Engineer &amp; Automation Systems Architect</title>
+  <meta name="description" content="Portfolio of Phuoc Toan (Bupz Nguyen): AI Engineer, Automation Systems Architect, Local GPU Pipelines, Multi-Agent Bots, Web Scraping & Empirical Research." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050811'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2338BDF8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0A101F;
+      --bg-card: #0D1527;
+      --bg-card-hover: #111D35;
+      --border: rgba(148, 163, 184, 0.15);
+      --border-bright: rgba(56, 189, 248, 0.48);
+      --text: #F1F5F9;
+      --text-soft: #94A3B8;
+      --text-dim: #64748B;
+      --cyan: #38BDF8;
+      --emerald: #34D399;
+      --indigo: #818CF8;
+      --amber: #FBBF24;
+      --radius: 16px;
+      --font-display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 480px at 15% -80px, rgba(56, 189, 248, 0.12), transparent 65%),
+        radial-gradient(800px 440px at 88% 40px, rgba(129, 140, 248, 0.11), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.36;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 18%, black 30%, transparent 100%);
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 90;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--emerald));
+      transition: width 0.08s linear;
+    }
+
+    .app { position: relative; z-index: 1; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 22px; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 8, 17, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 2.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      padding: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .lang-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: #0F172A;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--border-bright); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284C7, #2563EB);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28);
+    }
+    .btn-sm { padding: 7px 14px; font-size: 0.82rem; }
+
+    /* Hero */
+    .hero { padding: 54px 0 38px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      background: rgba(52, 211, 153, 0.08);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.05rem, 4.3vw, 3.3rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px;
+    }
+    .gradient-text {
+      background: linear-gradient(92deg, #38BDF8 0%, #818CF8 55%, #34D399 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      color: var(--text-soft);
+      font-size: 1.03rem;
+      max-width: 590px;
+      margin: 0 0 22px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    .metric-val {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 700;
+    }
+    .metric-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* AI Console Card */
+    .profile-console {
+      background: linear-gradient(160deg, #0E172B, #070C18);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.72);
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-console::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--indigo), transparent);
+    }
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .avatar-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+    }
+    .avatar-img {
+      width: 82px;
+      height: 82px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      display: block;
+      background: #0F172A;
+    }
+    .avatar-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      background: #064E3B;
+      border: 2px solid #070C18;
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .profile-meta h2 { font-family: var(--font-display); font-size: 1.16rem; margin: 0 0 2px; }
+    .profile-role { font-size: 0.85rem; color: var(--cyan); font-weight: 600; }
+    .profile-loc { font-family: var(--font-mono); font-size: 0.73rem; color: var(--text-dim); margin-top: 3px; }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 0 10px;
+      flex-wrap: wrap;
+    }
+    .terminal-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .term-tab {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #0F172A;
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+    .term-tab.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+    }
+    .sim-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--emerald);
+      cursor: pointer;
+    }
+    .sim-btn:hover { background: rgba(52, 211, 153, 0.2); }
+
+    .terminal-box {
+      background: #03060E;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: #CBD5E1;
+      min-height: 164px;
+      overflow-x: auto;
+    }
+    .t-key { color: var(--cyan); }
+    .t-val { color: var(--emerald); }
+    .t-dim { color: var(--text-dim); }
+    .t-warn { color: var(--amber); }
+
+    /* Interactive AI Blueprint Bar */
+    .blueprint-box {
+      margin-top: 26px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+    .blueprint-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .blueprint-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .bp-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bp-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0F172A;
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+    .bp-btn.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+    }
+    .pipeline-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .pipe-node {
+      background: #060B16;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px;
+      padding: 13px 14px;
+      position: relative;
+    }
+    .pipe-step {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--emerald);
+      margin-bottom: 4px;
+    }
+    .pipe-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+    .pipe-tech { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
+
+    /* Sections */
+    section { padding: 44px 0; scroll-margin-top: 82px; }
+    .lazy-section { content-visibility: auto; contain-intrinsic-size: 1px 520px; }
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .sec-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.42rem, 2.5vw, 1.95rem);
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .sec-desc { color: var(--text-soft); font-size: 0.94rem; max-width: 580px; margin: 4px 0 0; }
+
+    /* Cards */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: transform 0.18s, border-color 0.2s, background 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-bright);
+      background: var(--bg-card-hover);
+    }
+    .icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--cyan);
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .card h3 { font-family: var(--font-display); font-size: 1.06rem; margin: 0 0 8px; }
+    .card p { font-size: 0.9rem; color: var(--text-soft); margin: 0 0 14px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #16213A;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #CBD5E1;
+    }
+
+    /* Filter + Projects */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0E172A;
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .proj-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .proj-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .proj-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(129, 140, 248, 0.14);
+      color: var(--indigo);
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      white-space: nowrap;
+    }
+    .proj-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .proj-link {
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .proj-link:hover { text-decoration: underline; }
+
+    /* Stack & Profiles */
+    .stack-grid, .links-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stack-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .stack-box h4 {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--emerald);
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stack-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      display: grid;
+      gap: 5px;
+    }
+    .link-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .link-tile:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .link-name { font-weight: 600; font-size: 0.9rem; }
+    .link-handle { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-dim); }
+
+    /* CTA */
+    .cta-panel {
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.22), rgba(37, 99, 235, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 20px;
+      padding: 32px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 36px;
+      margin-top: 20px;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid, .cap-grid, .proj-grid { grid-template-columns: 1fr; }
+      .pipeline-flow, .stack-grid, .links-grid, .telemetry-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .pipeline-flow, .stack-grid, .links-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scroll-progress"></div>
+  <canvas id="neural-canvas" aria-hidden="true"></canvas>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <div class="app">
+    <header>
+      <div class="container nav">
+        <a href="#top" class="brand">
+          <span class="brand-dot"></span>
+          <span>BUPZ.AI</span>
+          <span class="brand-tag">SYS_ARCH</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#services" data-i18n="nav_services">Capabilities</a>
+          <a href="#projects" data-i18n="nav_projects">Shipped Systems</a>
+          <a href="#stack" data-i18n="nav_stack">AI Stack</a>
+          <a href="#profiles" data-i18n="nav_profiles">Verified Profiles</a>
+        </nav>
+        <div class="nav-actions">
+          <div class="lang-toggle" role="group" aria-label="Language switch">
+            <button class="lang-btn active" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="vi">VI</button>
+          </div>
+          <a href="#contact" class="btn btn-primary btn-sm" data-i18n="nav_hire">Hire / Contact</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero-grid">
+          <div>
+            <div class="status-pill">
+              <span class="brand-dot" style="width:7px;height:7px;"></span>
+              <span data-i18n="hero_badge">Available for AI Automation &amp; Custom Pipeline Contracts</span>
+            </div>
+            <h1>
+              <span data-i18n="hero_title_1">Engineering Autonomous</span><br />
+              <span class="gradient-text" data-i18n="hero_title_2">AI Pipelines &amp; Local Systems</span>
+            </h1>
+            <p class="hero-sub" data-i18n="hero_sub">
+              I am Phuoc Toan (Bupz Nguyen), an AI Engineer &amp; Automation Builder in Ho Chi Minh City. I architect $0-API-cost local GPU pipelines, multi-agent workflows, resilient web scrapers, and verifiable security/ML tooling that ship to production fast.
+            </p>
+            <div class="hero-cta">
+              <a href="https://www.fiverr.com/bupznguyen" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="cta_fiverr">Order on Fiverr (@bupznguyen)</a>
+              <a href="https://www.upwork.com/freelancers/~017ca315af929b43d8" target="_blank" rel="noopener noreferrer" class="btn" data-i18n="cta_upwork">Hire on Upwork</a>
+              <a href="https://github.com/bupznguyen" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
+            </div>
+            <div class="telemetry-bar">
+              <div class="metric-card">
+                <div class="metric-val">3+ yrs</div>
+                <div class="metric-lbl" data-i18n="m_exp">AI &amp; Automation</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val">16+</div>
+                <div class="metric-lbl" data-i18n="m_repos">Public Repositories</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val">650+</div>
+                <div class="metric-lbl" data-i18n="m_pages">Live Web Pages</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-val">$0 API</div>
+                <div class="metric-lbl" data-i18n="m_local">Local GPU Architecture</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="profile-console" aria-label="AI Engineer Telemetry Console">
+            <div class="profile-head">
+              <div class="avatar-wrap">
+                <img src="./avatar.jpg" alt="Phuoc Toan (Bupz Nguyen)" class="avatar-img" width="82" height="82" fetchpriority="high" decoding="async" />
+                <span class="avatar-badge">AI ENG</span>
+              </div>
+              <div class="profile-meta">
+                <h2>Phuoc Toan (Bupz Nguyen)</h2>
+                <div class="profile-role" data-i18n="card_role">AI Systems &amp; Automation Architect</div>
+                <div class="profile-loc">Ho Chi Minh City, Vietnam (UTC+7)</div>
+              </div>
+            </div>
+
+            <div class="terminal-bar">
+              <div class="terminal-tabs" role="tablist">
+                <button class="term-tab active" data-tab="profile">whoami.json</button>
+                <button class="term-tab" data-tab="pipeline">gpu_pipeline.py</button>
+                <button class="term-tab" data-tab="research">research_lab.md</button>
+              </div>
+              <button class="sim-btn" id="run-sim-btn">Run Trace</button>
+            </div>
+            <div class="terminal-box" id="terminal-output"></div>
+          </aside>
+        </div>
+
+        <!-- INTERACTIVE AI ARCHITECTURE BLUEPRINT -->
+        <div class="blueprint-box">
+          <div class="blueprint-head">
+            <span class="blueprint-title" data-i18n="bp_title">Interactive System Architecture Blueprints</span>
+            <div class="bp-tabs">
+              <button class="bp-btn active" data-bp="video" data-i18n="bp_t1">01. Local Video AI</button>
+              <button class="bp-btn" data-bp="agent" data-i18n="bp_t2">02. Multi-Agent Hub</button>
+              <button class="bp-btn" data-bp="sec" data-i18n="bp_t3">03. Empirical ML &amp; Security</button>
+            </div>
+          </div>
+          <div class="pipeline-flow" id="pipeline-flow"></div>
+        </div>
+      </section>
+
+      <!-- CAPABILITIES -->
+      <section id="services" class="lazy-section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-eyebrow" data-i18n="svc_eyebrow">Core Engineering Pillars</div>
+            <h2 class="sec-title" data-i18n="svc_title">Built for Speed, Reliability &amp; Zero-Waste Ops</h2>
+          </div>
+        </div>
+        <div class="cap-grid">
+          <article class="card">
+            <div class="icon-box">01</div>
+            <h3 data-i18n="c1_title">Data Extraction &amp; Playwright Automation</h3>
+            <p data-i18n="c1_desc">High-reliability Python and Playwright scrapers for dynamic JS sites, pagination, deduplication, and automated exports to Excel, CSV, JSON, Google Sheets, or Telegram alerts.</p>
+            <div class="chip-row">
+              <span class="chip">Python</span><span class="chip">Playwright</span><span class="chip">BeautifulSoup</span><span class="chip">Google Sheets</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">02</div>
+            <h3 data-i18n="c2_title">Multimodal AI &amp; Automated Video Pipelines</h3>
+            <p data-i18n="c2_desc">End-to-end automated 9:16 video rendering systems pairing local TTS, Whisper subtitles, Remotion motion graphics, FFmpeg compositing, and single-GPU VRAM queue orchestration.</p>
+            <div class="chip-row">
+              <span class="chip">Remotion</span><span class="chip">FFmpeg</span><span class="chip">Whisper</span><span class="chip">Local TTS</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="icon-box">03</div>
+            <h3 data-i18n="c3_title">Multi-Agent Bots &amp; Applied AI Systems</h3>
+            <p data-i18n="c3_desc">Custom Telegram approval hubs, Discord sync &amp; moderation bots, Zalo community FAQ automation, RAG evaluation, and protocol/statistical verification tooling.</p>
+            <div class="chip-row">
+              <span class="chip">Telegram / Discord</span><span class="chip">Node.js</span><span class="chip">Docker Compose</span><span class="chip">LightGBM / RAG</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects" class="lazy-section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-eyebrow" data-i18n="proj_eyebrow">Verified Portfolio</div>
+            <h2 class="sec-title" data-i18n="proj_title">Production Repositories &amp; Live Platforms</h2>
+            <p class="sec-desc" data-i18n="proj_desc">Real open-source tools, live web platforms, and empirical research deployed and maintained in production.</p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter projects">
+            <button class="filter-btn active" data-filter="all" data-i18n="f_all">All (8)</button>
+            <button class="filter-btn" data-filter="video" data-i18n="f_video">Video &amp; Multimodal</button>
+            <button class="filter-btn" data-filter="agents" data-i18n="f_agents">Agents &amp; Automation</button>
+            <button class="filter-btn" data-filter="research" data-i18n="f_research">Research &amp; Infra</button>
+          </div>
+        </div>
+
+        <div class="proj-grid" id="project-grid">
+          <article class="card proj-card" data-cat="video">
+            <div>
+              <div class="proj-top">
+                <h3>BDS Video Generator (9:16 Pipeline)</h3>
+                <span class="proj-tag">TypeScript / Remotion</span>
+              </div>
+              <p data-i18n="p1_desc">Turns a single real-estate listing URL into a complete 9:16 motion-graphics video locally at $0 API cost using Remotion Motion Graphics 2.0, Esri satellite tiles, and offline VieNeu-TTS.</p>
+            </div>
+            <div class="proj-footer">
+              <span class="chip-row"><span class="chip">Remotion</span><span class="chip">Offline TTS</span></span>
+              <a href="https://github.com/bupznguyen/bds-video-generator" target="_blank" rel="noopener noreferrer" class="proj-link">bupznguyen/bds-video-generator -&gt;</a>
+            </div>
+          </article>
+
+          <article class="card proj-card" data-cat="research">
+            <div>
+              <div class="proj-top">
+                <h3>TBL Lab &amp; Mobile Protocol Tools</h3>
+                <span class="proj-tag">Python / Security</span>
+              </div>
+              <p data-i18n="p2_desc">Independent empirical mobile security research hub and reproducible pipeline for recovering protocol schemas from closed-source clients via bundle analysis, runtime tracing, and differential replay.</p>
+            </div>
+            <div class="proj-footer">
+              <span class="chip-row"><span class="chip">Zenodo</span><span class="chip">ORCID Verified</span></span>
+              <a href="https://bupznguyen.github.io/tbl-lab/" target="_blank" rel="noopener noreferrer" class="proj-link">bupznguyen.github.io/tbl-lab -&gt;</a>
+            </div>
+          </article>
+
+          <article class="card proj-card" data-cat="research">
+            <div>
+              <div class="proj-top">
+                <h3>Win GPU Queue (VRAM Guard)</h3>
+                <span class="proj-tag">Python / CUDA Ops</span>
+              </div>
+              <p data-i18n="p3_desc">Zero-dependency Windows single-GPU mutex and live nvidia-smi VRAM scheduler preventing CUDA Out-of-Memory crashes across concurrent multi-agent and local inference workloads.</p>
+            </div>
+            <div class="proj-footer">
+              <span class="chip-row"><span class="chip">RTX 4070 SUPER</span><span class="chip">Zero-Deps</span></span>
+              <a href="https://github.com/bupznguyen/win-gpu-queue" target="_blank" rel="noopener noreferrer" class="proj-link">bupznguyen/win-gpu-queue -&gt;</a>
+            </div>
+          </article>
+
+          <article class="card proj-card" data-cat="agents">
+            <div>
+              <div class="proj-top">
+                <h3>Tram Duyet AI (Telegram Hub v2.0)</h3>
+                <span class="proj-tag">Docker / Telegram</span>
+              </div>
+              <p data-i18n="p4_desc">24/7 Telegram moderation, media handoff, and automated AI reporting hub containerized with Docker Compose and Caddy HTTPS for continuous unattended delivery workflows.</p>
+            </div>
+            <div class="proj-footer">
+              <span class="chip-row"><span class="chip">Docker Compose</span><span class="chip">Caddy HTTPS</span></span>
+              <a href="https://github.com/bupznguyen/tram-duyet-ai-telegram" target="_blank" rel="noopener noreferrer" class="proj-link">bupznguyen/tram-duyet-ai-telegram -&gt;</a>
+            </div>
+          </article>
+
+          <article class="card proj-card" data-cat="agents">
+            <div>
+              <div class="proj-top">
+                <h3>Discord &amp; Zalo Community Bots</h3>
+                <span class="proj-tag">Python / Node.js</span>
+              </div>
+              <p data-i18n="p5_desc">Production community automation suite featuring XP/leveling and web-to-Discord forum syncing with deduplication, plus diacritics-insensitive Vietnamese Zalo FAQ retrieval.</p>
+            </div>
+            <div class="proj-footer">
+              <span class="chip-row"><span class="chip">Discord Forum API</span><span class="chip">zca-js</span></span>
+              <a href="https://github.com/bupznguyen/discord-community-sync" target="_blank" rel="noopener noreferrer" class="proj-link">bupznguyen/discord-community-sync -&gt;</a>
+            </div>
+          </article>
+
+          <article class="card proj-card" data-cat="research">
+            <div>
+              <div class="proj-top">
+                <h3>Thien Menh Platform &amp; TuVi Engine</h3>
+                <span class="proj-tag">650+ Static Pages</span>
+              </div>
+              <p data-i18n="p6_desc">High-speed static cultural &amp; calendar platform live at thienmenh.top, powered by an exact UTC+7 Vietnamese lunar core (1924 to 2100) verified across a 64,649-day roundtrip test suite.</p>
+            </div>
+            <div class="proj-footer">
+              <span class="chip-row"><span class="chip">64,649 Tests</span><span class="chip">Zero-Backend</span></span>
+              <a href="https://thienmenh.top" target="_blank" rel="noopener noreferrer" class="proj-link">thienmenh.top -&gt;</a>
+            </div>
+          </article>
+
+          <article class="card proj-card" data-cat="research">
+            <div>
+              <div class="proj-top">
+                <h3>LottoLab &amp; Kaggle ML Kernels</h3>
+                <span class="proj-tag">Python / LightGBM</span>
+              </div>
+              <p data-i18n="p7_desc">Open-source statistical randomness auditing lab (12 hypothesis tests, Monte Carlo envelopes, walk-forward falsification) alongside LightGBM tabular, Real-ESRGAN, and SDXL pipelines.</p>
+            </div>
+            <div class="proj-footer">
+              <span class="chip-row"><span class="chip">Monte Carlo</span><span class="chip">LightGBM</span></span>
+              <a href="https://github.com/bupznguyen/lottolab" target="_blank" rel="noopener noreferrer" class="proj-link">bupznguyen/lottolab -&gt;</a>
+            </div>
+          </article>
+
+          <article class="card proj-card" data-cat="video">
+            <div>
+              <div class="proj-top">
+                <h3>AI Video Prompt Lab &amp; Pin Toolkit</h3>
+                <span class="proj-tag">Multimodal / Veo</span>
+              </div>
+              <p data-i18n="p8_desc">Structured multi-scene AI video prompting architecture with locked character identity and QC passes for Veo/Nano Banana, paired with a Python PIL SEO visual publishing toolkit.</p>
+            </div>
+            <div class="proj-footer">
+              <span class="chip-row"><span class="chip">Prompt Systems</span><span class="chip">Python PIL</span></span>
+              <a href="https://github.com/bupznguyen/ai-video-prompt-lab" target="_blank" rel="noopener noreferrer" class="proj-link">bupznguyen/ai-video-prompt-lab -&gt;</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- STACK -->
+      <section id="stack" class="lazy-section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-eyebrow" data-i18n="stack_eyebrow">Production Architecture</div>
+            <h2 class="sec-title" data-i18n="stack_title">Technical Stack &amp; Infrastructure</h2>
+          </div>
+        </div>
+        <div class="stack-grid">
+          <div class="stack-box">
+            <h4>AI &amp; ML Systems</h4>
+            <ul class="stack-list">
+              <li>Python, LightGBM, PyTorch</li>
+              <li>RAG &amp; Evaluation Harnesses</li>
+              <li>Whisper / PhoWhisper ASR</li>
+              <li>Local LLM &amp; MCP Workflows</li>
+            </ul>
+          </div>
+          <div class="stack-box">
+            <h4>Automation &amp; Bots</h4>
+            <ul class="stack-list">
+              <li>Playwright &amp; Web Scraping</li>
+              <li>Discord &amp; Telegram Bots</li>
+              <li>Google Sheets &amp; Webhook Sync</li>
+              <li>Excel / CSV / JSON ETL</li>
+            </ul>
+          </div>
+          <div class="stack-box">
+            <h4>Video &amp; Creative Tech</h4>
+            <ul class="stack-list">
+              <li>Remotion Motion Graphics</li>
+              <li>FFmpeg Batch Compositing</li>
+              <li>Offline TTS &amp; Voice Sync</li>
+              <li>Automated 9:16 Renderers</li>
+            </ul>
+          </div>
+          <div class="stack-box">
+            <h4>Infra &amp; Web Engineering</h4>
+            <ul class="stack-list">
+              <li>TypeScript &amp; Node.js</li>
+              <li>Docker Compose &amp; Caddy</li>
+              <li>Windows Single-GPU Scheduling</li>
+              <li>Static Edge Hosting (650+ pages)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- VERIFIED PROFILES -->
+      <section id="profiles" class="lazy-section">
+        <div class="sec-head">
+          <div>
+            <div class="sec-eyebrow" data-i18n="prof_eyebrow">Identity Network</div>
+            <h2 class="sec-title" data-i18n="prof_title">Verified Platforms &amp; Research Profiles</h2>
+          </div>
+        </div>
+        <div class="links-grid">
+          <a href="https://github.com/bupznguyen" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">GitHub</div><div class="link-handle">@bupznguyen</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://www.linkedin.com/in/bupz-nguyen-709050447/" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">LinkedIn</div><div class="link-handle">Phuoc Toan (Bupz)</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://www.kaggle.com/bupznguyen" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">Kaggle</div><div class="link-handle">@bupznguyen</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://huggingface.co/bupznguyen" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">Hugging Face</div><div class="link-handle">@bupznguyen</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://orcid.org/0009-0004-3328-1272" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">ORCID Research</div><div class="link-handle">0009-0004-3328-1272</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://bupznguyen.github.io/tbl-lab/" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">TBL Lab</div><div class="link-handle">Security Research</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://x.com/TheAITechRadar" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">X (Twitter)</div><div class="link-handle">@TheAITechRadar</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://www.fiverr.com/bupznguyen" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">Fiverr</div><div class="link-handle">@bupznguyen</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://www.upwork.com/freelancers/~017ca315af929b43d8" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">Upwork</div><div class="link-handle">Freelancer Profile</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://www.agensi.io/users/bupz-nguyen" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">Agensi</div><div class="link-handle">bupz-nguyen</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://bupznguyen.gumroad.com" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">Gumroad</div><div class="link-handle">AI Toolkits &amp; Packs</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+          <a href="https://thienmenh.top" target="_blank" rel="noopener noreferrer" class="link-tile">
+            <div><div class="link-name">Website</div><div class="link-handle">thienmenh.top</div></div>
+            <span class="t-key">-&gt;</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" class="lazy-section">
+        <div class="cta-panel">
+          <div>
+            <div class="sec-eyebrow" data-i18n="cta_eyebrow">Fast Turnaround Contracts</div>
+            <h2 class="sec-title" data-i18n="cta_title">Have a Manual Workflow Ready to Automate?</h2>
+            <p class="sec-desc" data-i18n="cta_desc">Share your target workflow, website, or pipeline requirements. I respond quickly with clean architecture options and fixed-scope delivery.</p>
+          </div>
+          <div class="hero-cta" style="margin-bottom:0;">
+            <button type="button" class="btn btn-primary" id="copy-email-btn">Copy Email: contact@thienmenh.top</button>
+            <a href="https://www.fiverr.com/bupznguyen" target="_blank" rel="noopener noreferrer" class="btn">Fiverr</a>
+            <a href="https://www.linkedin.com/in/bupz-nguyen-709050447/" target="_blank" rel="noopener noreferrer" class="btn">LinkedIn DM</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container">
+      <span>Phuoc Toan (Bupz Nguyen) | AI Engineer &amp; Automation Builder</span>
+      <span>Ho Chi Minh City, Vietnam | thienmenh.top</span>
+    </footer>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        nav_services: "Capabilities",
+        nav_projects: "Shipped Systems",
+        nav_stack: "AI Stack",
+        nav_profiles: "Verified Profiles",
+        nav_hire: "Hire / Contact",
+        hero_badge: "Available for AI Automation & Custom Pipeline Contracts",
+        hero_title_1: "Engineering Autonomous",
+        hero_title_2: "AI Pipelines & Local Systems",
+        hero_sub: "I am Phuoc Toan (Bupz Nguyen), an AI Engineer & Automation Builder in Ho Chi Minh City. I architect $0-API-cost local GPU pipelines, multi-agent workflows, resilient web scrapers, and verifiable security/ML tooling that ship to production fast.",
+        cta_fiverr: "Order on Fiverr (@bupznguyen)",
+        cta_upwork: "Hire on Upwork",
+        m_exp: "AI & Automation",
+        m_repos: "Public Repositories",
+        m_pages: "Live Web Pages",
+        m_local: "Local GPU Architecture",
+        card_role: "AI Systems & Automation Architect",
+        bp_title: "Interactive System Architecture Blueprints",
+        bp_t1: "01. Local Video AI",
+        bp_t2: "02. Multi-Agent Hub",
+        bp_t3: "03. Empirical ML & Security",
+        svc_eyebrow: "Core Engineering Pillars",
+        svc_title: "Built for Speed, Reliability & Zero-Waste Ops",
+        c1_title: "Data Extraction & Playwright Automation",
+        c1_desc: "High-reliability Python and Playwright scrapers for dynamic JS sites, pagination, deduplication, and automated exports to Excel, CSV, JSON, Google Sheets, or Telegram alerts.",
+        c2_title: "Multimodal AI & Automated Video Pipelines",
+        c2_desc: "End-to-end automated 9:16 video rendering systems pairing local TTS, Whisper subtitles, Remotion motion graphics, FFmpeg compositing, and single-GPU VRAM queue orchestration.",
+        c3_title: "Multi-Agent Bots & Applied AI Systems",
+        c3_desc: "Custom Telegram approval hubs, Discord sync & moderation bots, Zalo community FAQ automation, RAG evaluation, and protocol/statistical verification tooling.",
+        proj_eyebrow: "Verified Portfolio",
+        proj_title: "Production Repositories & Live Platforms",
+        proj_desc: "Real open-source tools, live web platforms, and empirical research deployed and maintained in production.",
+        f_all: "All (8)",
+        f_video: "Video & Multimodal",
+        f_agents: "Agents & Automation",
+        f_research: "Research & Infra",
+        p1_desc: "Turns a single real-estate listing URL into a complete 9:16 motion-graphics video locally at $0 API cost using Remotion Motion Graphics 2.0, Esri satellite tiles, and offline VieNeu-TTS.",
+        p2_desc: "Independent empirical mobile security research hub and reproducible pipeline for recovering protocol schemas from closed-source clients via bundle analysis, runtime tracing, and differential replay.",
+        p3_desc: "Zero-dependency Windows single-GPU mutex and live nvidia-smi VRAM scheduler preventing CUDA Out-of-Memory crashes across concurrent multi-agent and local inference workloads.",
+        p4_desc: "24/7 Telegram moderation, media handoff, and automated AI reporting hub containerized with Docker Compose and Caddy HTTPS for continuous unattended delivery workflows.",
+        p5_desc: "Production community automation suite featuring XP/leveling and web-to-Discord forum syncing with deduplication, plus diacritics-insensitive Vietnamese Zalo FAQ retrieval.",
+        p6_desc: "High-speed static cultural & calendar platform live at thienmenh.top, powered by an exact UTC+7 Vietnamese lunar core (1924 to 2100) verified across a 64,649-day roundtrip test suite.",
+        p7_desc: "Open-source statistical randomness auditing lab (12 hypothesis tests, Monte Carlo envelopes, walk-forward falsification) alongside LightGBM tabular, Real-ESRGAN, and SDXL pipelines.",
+        p8_desc: "Structured multi-scene AI video prompting architecture with locked character identity and QC passes for Veo/Nano Banana, paired with a Python PIL SEO visual publishing toolkit.",
+        stack_eyebrow: "Production Architecture",
+        stack_title: "Technical Stack & Infrastructure",
+        prof_eyebrow: "Identity Network",
+        prof_title: "Verified Platforms & Research Profiles",
+        cta_eyebrow: "Fast Turnaround Contracts",
+        cta_title: "Have a Manual Workflow Ready to Automate?",
+        cta_desc: "Share your target workflow, website, or pipeline requirements. I respond quickly with clean architecture options and fixed-scope delivery."
+      },
+      vi: {
+        nav_services: "Năng lực cốt lõi",
+        nav_projects: "Hệ thống đã ship",
+        nav_stack: "Công nghệ AI",
+        nav_profiles: "Hồ sơ xác thực",
+        nav_hire: "Liên hệ / Thuê",
+        hero_badge: "Sẵn sàng nhận dự án AI Automation & Pipeline theo yêu cầu",
+        hero_title_1: "Kiến Trúc Sư",
+        hero_title_2: "Hệ Thống AI & Tự Động Hóa",
+        hero_sub: "Mình là Phước Toàn (Bupz Nguyen), Kỹ sư AI & Automation tại TP.HCM. Chuyên thiết kế pipeline GPU local chi phí API $0, hệ thống multi-agent, bot cào dữ liệu Playwright và công cụ nghiên cứu kiểm chứng thực nghiệm.",
+        cta_fiverr: "Đặt hàng trên Fiverr (@bupznguyen)",
+        cta_upwork: "Thuê qua Upwork",
+        m_exp: "Kinh nghiệm AI",
+        m_repos: "Repo công khai",
+        m_pages: "Trang web vận hành",
+        m_local: "Kiến trúc GPU Local",
+        card_role: "Chuyên gia AI & Tự động hóa Hệ thống",
+        bp_title: "Sơ Đồ Kiến Trúc Hệ Thống Tương Tác",
+        bp_t1: "01. Video AI Local",
+        bp_t2: "02. Hub Đa Tác Vụ",
+        bp_t3: "03. ML & Bảo mật Thực nghiệm",
+        svc_eyebrow: "3 Trụ Cột Chuyên Môn",
+        svc_title: "Tốc độ, Ổn định & Tối ưu Chi phí Vận hành",
+        c1_title: "Cào Dữ Liệu & Tự Động Hóa Playwright",
+        c1_desc: "Viết tool Python và Playwright trích xuất trang web động JS, phân trang, lọc trùng và xuất tự động sang Excel, CSV, JSON, Google Sheets hoặc báo cáo Telegram.",
+        c2_title: "AI Đa Phương Tiện & Pipeline Video Tự Động",
+        c2_desc: "Dựng dây chuyền render video dọc 9:16 hoàn toàn tự động kết hợp TTS nội bộ, phụ đề Whisper, motion graphics Remotion, FFmpeg và điều phối hàng đợi VRAM GPU.",
+        c3_title: "Bot Đa Tác Vụ & Hệ Thống AI Ứng Dụng",
+        c3_desc: "Xây dựng trạm duyệt media qua Telegram, bot đồng bộ Forum Discord, bot FAQ Zalo tiếng Việt không dấu, đánh giá RAG và bộ công cụ kiểm định thống kê/giao thức.",
+        proj_eyebrow: "Sản Phẩm Thực Chiến",
+        proj_title: "Mã Nguồn Mở & Nền Tảng Đang Vận Hành",
+        proj_desc: "Các hệ thống thật, nền tảng web và công trình nghiên cứu đã triển khai thực tế.",
+        f_all: "Tất cả (8)",
+        f_video: "Video & Đa phương tiện",
+        f_agents: "Bot & Tự động hóa",
+        f_research: "Nghiên cứu & Hạ tầng",
+        p1_desc: "Biến 1 link bất động sản thành video motion-graphics 9:16 hoàn chỉnh chạy local chi phí API $0 với Remotion Motion Graphics 2.0, bản đồ vệ tinh Esri và VieNeu-TTS offline.",
+        p2_desc: "Trang nghiên cứu bảo mật ứng dụng di động độc lập và pipeline khôi phục schema giao thức từ client đóng thông qua phân tích bundle, runtime tracing và differential replay.",
+        p3_desc: "Hệ thống khóa đơn GPU và giám sát VRAM nvidia-smi theo thời gian thực trên Windows (0 phụ thuộc ngoài) giúp chặn đứng lỗi tràn VRAM CUDA OOM khi chạy nhiều agent.",
+        p4_desc: "Trạm kiểm duyệt, bàn giao media và báo cáo AI 24/7 qua Telegram đóng gói gọn bằng Docker Compose + Caddy HTTPS cho quy trình giao nhận liên tục.",
+        p5_desc: "Bộ bot cộng đồng gồm bot đồng bộ bài web lên Discord Forum + hệ thống XP/Level, và bot FAQ Zalo tiếng Việt hỗ trợ truy vấn không dấu 2 tầng.",
+        p6_desc: "Nền tảng tra cứu văn hóa dân gian 650+ trang tại thienmenh.top, chạy trên nhân âm lịch Việt Nam UTC+7 (1924 đến 2100) đã kiểm thử đối chiếu đủ 64.649 ngày.",
+        p7_desc: "Phòng lab kiểm định tính ngẫu nhiên thống kê mã nguồn mở (12 bài test giả thuyết, Monte Carlo, walk-forward) cùng các kernel LightGBM, Real-ESRGAN và SDXL.",
+        p8_desc: "Hệ thống prompt dựng video AI đa cảnh khóa danh tính nhân vật và bước QC cho Veo/Nano Banana, đi kèm bộ công cụ PIL tối ưu hình ảnh & SEO.",
+        stack_eyebrow: "Kiến Trúc Sản Xuất",
+        stack_title: "Năng Lực Công Nghệ & Hạ Tầng",
+        prof_eyebrow: "Hệ Sinh Thái Cá Nhân",
+        prof_title: "Hồ Sơ Xác Thực & Kênh Nghiên Cứu",
+        cta_eyebrow: "Nhận Dự Án Nhanh",
+        cta_title: "Cần Tự Động Hóa Quy Trình Thủ Công Thành Hệ Thống Chạy Tự Động?",
+        cta_desc: "Gửi mô tả quy trình, trang web hoặc bài toán dữ liệu của bạn. Mình phản hồi nhanh với giải pháp kiến trúc gọn nhẹ và bàn giao đúng hẹn."
+      }
+    };
+
+    const TERMINAL_SNIPPETS = {
+      profile: [
+        '<span class="t-dim">{</span>',
+        '  <span class="t-key">"engineer"</span>: <span class="t-val">"Phuoc Toan (Bupz Nguyen)"</span>,',
+        '  <span class="t-key">"focus"</span>: [<span class="t-val">"AI Agents"</span>, <span class="t-val">"Scraping"</span>, <span class="t-val">"Video Pipelines"</span>],',
+        '  <span class="t-key">"runtime"</span>: <span class="t-val">"Python 3.11+ | TypeScript | Node 22"</span>,',
+        '  <span class="t-key">"local_gpu"</span>: <span class="t-val">"RTX 4070 SUPER 12GB (Queue Protected)"</span>,',
+        '  <span class="t-key">"status"</span>: <span class="t-warn">"AVAILABLE_FOR_CONTRACTS"</span>',
+        '<span class="t-dim">}</span>'
+      ].join('<br>'),
+      pipeline: [
+        '<span class="t-dim"># Zero-API-Cost Automated Render Flow</span>',
+        '<span class="t-key">ingest</span>(listing_url) <span class="t-dim">-&gt;</span> extract_assets()',
+        '<span class="t-key">voice</span> = <span class="t-val">ViNeuTTS_offline</span>.synthesize(script)',
+        '<span class="t-key">with</span> <span class="t-val">gpu_queue.lock</span>(min_free_mb=7500):',
+        '  <span class="t-key">render</span>(Remotion2_0, Esri_Tiles, voice)',
+        '<span class="t-warn">=&gt; output/9x16_master.mp4 ($0.00 API cost)</span>'
+      ].join('<br>'),
+      research: [
+        '<span class="t-dim"># Empirical Security &amp; Statistical Tooling</span>',
+        '<span class="t-key">ORCID</span>: <span class="t-val">0009-0004-3328-1272</span>',
+        '<span class="t-key">TBL Lab</span>: <span class="t-val">mobile-protocol-tools (Zenodo)</span>',
+        '<span class="t-key">Calendar Core</span>: <span class="t-val">64,649-day roundtrip PASS</span>',
+        '<span class="t-key">LottoLab</span>: <span class="t-val">12 hypothesis + Monte Carlo suite</span>'
+      ].join('<br>')
+    };
+
+    const BLUEPRINTS = {
+      video: [
+        { step: "STEP 01 // INGEST", name: "URL & Geo Tiles", tech: "Playwright + Esri Satellite" },
+        { step: "STEP 02 // AUDIO", name: "Offline Voiceover", tech: "VieNeu-TTS + Whisper Sync" },
+        { step: "STEP 03 // GUARD", name: "VRAM Lock Mutex", tech: "win-gpu-queue (12GB Safe)" },
+        { step: "STEP 04 // RENDER", name: "9:16 Motion Output", tech: "Remotion 2.0 + FFmpeg ($0 API)" }
+      ],
+      agent: [
+        { step: "STEP 01 // TRIGGER", name: "Web / Cron / Webhook", tech: "Playwright + RSS + GitHub API" },
+        { step: "STEP 02 // FILTER", name: "AI Dedupe & Scoring", tech: "Python Rules + LLM Classifier" },
+        { step: "STEP 03 // ROUTE", name: "24/7 Approval Hub", tech: "Telegram Hub v2 + Caddy HTTPS" },
+        { step: "STEP 04 // PUBLISH", name: "Multi-Channel Sync", tech: "Discord Forum / Sheets / Zalo" }
+      ],
+      sec: [
+        { step: "STEP 01 // TRACE", name: "Protocol Capture", tech: "Bundle Analysis + Hook Trace" },
+        { step: "STEP 02 // VERIFY", name: "Differential Replay", tech: "Deterministic Schema Diff" },
+        { step: "STEP 03 // AUDIT", name: "Statistical Checks", tech: "12 Hypothesis + Monte Carlo" },
+        { step: "STEP 04 // SHIP", name: "Reproducible Tooling", tech: "Zenodo / ORCID / Pytest CI" }
+      ]
+    };
+
+    const termBox = document.getElementById("terminal-output");
+    let activeTab = "profile";
+    let simTimer = null;
+    termBox.innerHTML = TERMINAL_SNIPPETS.profile;
+
+    document.querySelectorAll(".term-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (simTimer) { clearTimeout(simTimer); simTimer = null; }
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".term-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        termBox.innerHTML = TERMINAL_SNIPPETS[activeTab];
+      });
+    });
+
+    document.getElementById("run-sim-btn").addEventListener("click", () => {
+      if (simTimer) clearTimeout(simTimer);
+      const lines = [
+        '<span class="t-dim">$ python win_gpu_queue.py status</span>',
+        '<span class="t-val">[OK] RTX 4070 SUPER ready (11,420 MB free)</span>',
+        '<span class="t-key">[INFO] Loading Playwright + Remotion + Offline TTS...</span>',
+        '<span class="t-val">[PASS] 64,649 invariants &amp; schema checks green</span>',
+        '<span class="t-warn">[DONE] Pipeline finished in 14.2s ($0.00 API cost)</span>'
+      ];
+      termBox.innerHTML = lines[0];
+      let idx = 1;
+      function nextLine() {
+        if (idx >= lines.length) return;
+        termBox.innerHTML += "<br>" + lines[idx++];
+        simTimer = setTimeout(nextLine, 260);
+      }
+      simTimer = setTimeout(nextLine, 220);
+    });
+
+    function renderBlueprint(key) {
+      const flow = document.getElementById("pipeline-flow");
+      const nodes = BLUEPRINTS[key] || BLUEPRINTS.video;
+      flow.innerHTML = nodes.map((n) => (
+        '<div class="pipe-node">' +
+          '<div class="pipe-step">' + n.step + '</div>' +
+          '<div class="pipe-name">' + n.name + '</div>' +
+          '<div class="pipe-tech">' + n.tech + '</div>' +
+        '</div>'
+      )).join("");
+    }
+    renderBlueprint("video");
+
+    document.querySelectorAll(".bp-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".bp-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBlueprint(btn.dataset.bp);
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = btn.dataset.filter;
+        document.querySelectorAll(".proj-card").forEach((card) => {
+          card.style.display = (f === "all" || card.dataset.cat === f) ? "flex" : "none";
+        });
+      });
+    });
+
+    function setLanguage(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+    }
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
+    document.getElementById("copy-email-btn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText("contact@thienmenh.top");
+        btn.textContent = "Copied: contact@thienmenh.top";
+        setTimeout(() => { btn.textContent = "Copy Email: contact@thienmenh.top"; }, 2200);
+      } catch (_) {
+        window.location.href = "mailto:contact@thienmenh.top";
+      }
+    });
+
+    const prog = document.getElementById("scroll-progress");
+    window.addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      prog.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + "%";
+    }, { passive: true });
+
+    // Lightweight 24-particle neural background capped at ~30fps, paused when hidden
+    const canvas = document.getElementById("neural-canvas");
+    const ctx = canvas.getContext("2d");
+    let pts = [];
+    let lastDraw = 0;
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(26, Math.max(12, Math.floor(window.innerWidth / 64)));
+      pts = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42
+      }));
+    }
+    function tick(ts) {
+      if (!document.hidden && ts - lastDraw >= 32) {
+        lastDraw = ts;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+          ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 22000) {
+              ctx.strokeStyle = "rgba(56, 189, 248," + (0.14 * (1 - d2 / 22000)).toFixed(3) + ")";
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
