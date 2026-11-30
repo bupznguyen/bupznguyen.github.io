@@ -289,15 +289,43 @@
       padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
+    .avatar-frame {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      padding: 2px;
+      border-radius: 10px;
+      background: var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-frame::before {
+      content: "";
+      position: absolute;
+      inset: -45%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg 250deg,
+        rgba(29, 78, 216, 0.45) 285deg,
+        #60A5FA 328deg,
+        #93C5FD 348deg,
+        transparent 360deg
+      );
+      animation: avatar-orbit 4.5s linear infinite;
+    }
+    @keyframes avatar-orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
     .avatar-img {
+      position: relative;
+      z-index: 1;
       width: 72px;
       height: 72px;
       border-radius: var(--radius-md);
       object-fit: cover;
-      border: 1px solid var(--border-strong);
       display: block;
       background: var(--bg-raised);
-      flex-shrink: 0;
     }
     .profile-meta h2 {
       font-size: 1.1rem;
@@ -838,7 +866,9 @@
 
         <aside class="profile-console" aria-label="AI Engineer Telemetry Console">
           <div class="profile-head">
-            <img src="./avatar.jpg" alt="Phuoc Toan (Bupz Nguyen)" class="avatar-img" width="72" height="72" fetchpriority="high" decoding="async" />
+            <div class="avatar-frame">
+              <img src="./avatar.jpg" alt="Phuoc Toan (Bupz Nguyen)" class="avatar-img" width="72" height="72" fetchpriority="high" decoding="async" />
+            </div>
             <div class="profile-meta">
               <h2>Phuoc Toan (Bupz Nguyen)</h2>
               <div class="profile-role" data-i18n="card_role">AI Systems &amp; Automation Architect</div>
