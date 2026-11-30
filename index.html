@@ -405,6 +405,19 @@
     .t-val { color: var(--signal-text); }
     .t-dim { color: var(--text-muted); }
     .t-warn { color: var(--amber-text); }
+    .term-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 1.05em;
+      vertical-align: -0.18em;
+      margin-left: 2px;
+      background: var(--accent-text);
+      animation: caret-blink 0.9s steps(2, start) infinite;
+    }
+    @keyframes caret-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
 
     /* Interactive Architecture Blueprint */
     .blueprint-box {
@@ -1450,7 +1463,70 @@
     const termBox = document.getElementById("terminal-output");
     let activeTab = "profile";
     let simTimer = null;
-    termBox.innerHTML = TERMINAL_SNIPPETS.profile;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function typeTerminalHtml(html, charDelayMs = 11) {
+      if (simTimer) { clearTimeout(simTimer); simTimer = null; }
+      if (reduceMotion) {
+        termBox.innerHTML = html;
+        return;
+      }
+      const rawLines = html.split("<br>");
+      termBox.replaceChildren();
+      const cursor = document.createElement("span");
+      cursor.className = "term-cursor";
+      cursor.setAttribute("aria-hidden", "true");
+
+      let li = 0;
+      let chunks = [];
+      let ci = 0;
+      let pos = 0;
+
+      function mountNextLine() {
+        if (li >= rawLines.length) {
+          simTimer = setTimeout(() => { cursor.remove(); simTimer = null; }, 900);
+          return false;
+        }
+        if (li > 0) termBox.appendChild(document.createElement("br"));
+        const lineWrap = document.createElement("span");
+        const tpl = document.createElement("template");
+        tpl.innerHTML = rawLines[li++];
+        const walker = document.createTreeWalker(tpl.content, NodeFilter.SHOW_TEXT);
+        chunks = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue.length > 0) {
+            chunks.push({ node, full: node.nodeValue });
+            node.nodeValue = "";
+          }
+        }
+        lineWrap.appendChild(tpl.content);
+        termBox.appendChild(lineWrap);
+        termBox.appendChild(cursor);
+        ci = 0;
+        pos = 0;
+        return true;
+      }
+
+      function step() {
+        while (ci >= chunks.length) {
+          if (!mountNextLine()) return;
+        }
+        const entry = chunks[ci];
+        const take = entry.full[pos] === " " ? 2 : 1;
+        entry.node.nodeValue += entry.full.slice(pos, pos + take);
+        pos += take;
+        if (pos >= entry.full.length) {
+          ci++;
+          pos = 0;
+        }
+        simTimer = setTimeout(step, charDelayMs);
+      }
+
+      if (mountNextLine()) simTimer = setTimeout(step, 80);
+    }
+
+    typeTerminalHtml(TERMINAL_SNIPPETS.profile, 11);
 
     document.querySelectorAll(".term-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1463,7 +1539,7 @@
     });
 
     document.getElementById("run-sim-btn").addEventListener("click", () => {
-      if (simTimer) clearTimeout(simTimer);
+      if (simTimer) { clearTimeout(simTimer); simTimer = null; }
       const lines = [
         '<span class="t-dim">$ python win_gpu_queue.py status</span>',
         '<span class="t-val">[OK] RTX 4070 SUPER ready (11,420 MB free)</span>',
