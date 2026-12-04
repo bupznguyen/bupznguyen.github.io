@@ -5,7 +5,7 @@
     <link>https://bupznguyen.github.io/bupzstudio/ai-prompts.html</link>
     <description>Stock-safe minimalist interior and natural surface AI prompts with Adobe metadata CSV and JSON sidecar templates.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 03 Dec 2026 09:18:06 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 01:34:40 +0000</lastBuildDate>
     <item>
       <title>Stock-Safe AI Surface &amp; Interior Prompts + Adobe Stock Metadata CSV</title>
       <link>https://bupznguyen.github.io/bupzstudio/ai-prompts.html?pin=bupz_pin_15_commercial_stock_prompt_kit</link>
@@ -14,6 +14,15 @@
       <description>Skip rejection headaches on commercial stock platforms with 30 non-human, trademark-clean prompts for travertine, brushed brass, terrazzo, and minimalist interiors. Includes ready-to-upload CSV titles and JSON sidecars.</description>
       <enclosure url="https://bupznguyen.github.io/bupzstudio/pins/bupz_pin_15_commercial_stock_prompt_kit.jpg" length="368962" type="image/jpeg" />
       <media:content url="https://bupznguyen.github.io/bupzstudio/pins/bupz_pin_15_commercial_stock_prompt_kit.jpg" type="image/jpeg" medium="image" width="1000" height="1500" />
+    </item>
+    <item>
+      <title>Build Trademark-Clean AI Surface Assets with 30 Stock-Safe Prompts</title>
+      <link>https://bupznguyen.github.io/bupzstudio/ai-prompts.html?pin=bupz_pin_20_creator_prompt_system_kit</link>
+      <guid isPermaLink="false">bupzstudio-bupz_pin_20_creator_prompt_system_kit</guid>
+      <pubDate>Fri, 04 Dec 2026 01:24:01 +0000</pubDate>
+      <description>Stop wasting render time on rejected stock submissions. Get 30 curated interior and architectural texture prompts, &lt;=70 character Adobe Stock titles, comma-separated keyword lists, and JSON sidecar templates on Gumroad.</description>
+      <enclosure url="https://bupznguyen.github.io/bupzstudio/pins/bupz_pin_20_creator_prompt_system_kit.jpg" length="375865" type="image/jpeg" />
+      <media:content url="https://bupznguyen.github.io/bupzstudio/pins/bupz_pin_20_creator_prompt_system_kit.jpg" type="image/jpeg" medium="image" width="1000" height="1500" />
     </item>
   </channel>
 </rss>
